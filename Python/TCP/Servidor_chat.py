@@ -1,29 +1,36 @@
 import socket
 
-HOST = '127.0.0.1'
-PORT = 10735  
+TCP_IP = "127.0.0.1"
+TCP_PORTA = 10735 
+TAMANHO_BUFFER = 1024
 
-server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-server.bind((HOST, PORT))
-server.listen(1)
+servidor = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+servidor.bind((TCP_IP, TCP_PORTA))
+servidor.listen(1)
 
-print("Servidor esperando conexão...")
-conn, addr = server.accept()
-print("Conectado por:", addr)
+print("Servidor disponível na porta 10735 e escutando...")
+
+conn, addr = servidor.accept()
+print('Endereço conectado:', addr)
 
 while True:
-    data = conn.recv(1024).decode()
+    data = conn.recv(TAMANHO_BUFFER)
 
-    if data.upper() == "QUIT":
-        print("Cliente encerrou o chat.")
+    if not data:
         break
 
-    print("Cliente:", data)
+    mensagem = data.decode()
+    print("Cliente:", mensagem)
 
-    msg = input("Servidor: ")
-    conn.send(msg.encode())
+    if mensagem.upper() == "QUIT":
+        conn.send("QUIT".encode())
+        break
 
-    if msg.upper() == "QUIT":
+    resposta = input("Servidor: ")
+    conn.send(resposta.encode())
+
+    if resposta.upper() == "QUIT":
         break
 
 conn.close()
+servidor.close()

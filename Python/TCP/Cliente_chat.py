@@ -1,22 +1,26 @@
 import socket
 
-HOST = '127.0.0.1'
-PORT = 10735
+TCP_IP = "127.0.0.1"
+TCP_PORTA = 10735 
+TAMANHO_BUFFER = 1024
 
-client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-client.connect((HOST, PORT))
+cliente = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+cliente.connect((TCP_IP, TCP_PORTA))
+
+print("Digite mensagens (QUIT para sair):")
 
 while True:
-    msg = input("Cliente: ")
-    client.send(msg.encode())
+    MENSAGEM = input("Você: ")
 
-    if msg.upper() == "QUIT":
+    cliente.send(MENSAGEM.encode('UTF-8'))
+
+    if MENSAGEM.upper() == "QUIT":
         break
 
-    data = client.recv(1024).decode()
-    print("Servidor:", data)
+    data = cliente.recv(TAMANHO_BUFFER)
+    print("Servidor:", data.decode())
 
-    if data.upper() == "QUIT":
+    if data.decode().upper() == "QUIT":
         break
 
-client.close()
+cliente.close()
